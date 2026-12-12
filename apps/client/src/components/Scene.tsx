@@ -35,8 +35,9 @@ function Avatar({ id, isLocal }: { id: string; isLocal: boolean }) {
     body.current.position.y = sitting ? -0.55 : 0;
     body.current.rotation.z = dancing ? Math.sin(t * 8) * 0.18 : 0;
     body.current.rotation.x = hugging ? hugPhase * 0.22 : 0; // lean into the hug
-    armR.current.rotation.z = waving ? -2.4 + Math.sin(t * 10) * 0.45 : dancing ? -2.6 : hugging ? -1.5 * hugPhase : 0.15;
-    armL.current.rotation.z = dancing ? 2.6 : hugging ? 1.5 * hugPhase : -0.15;
+    const holding = !!rp.holding; // hand-holding: both arms reach out sideways, gentle sway
+    armR.current.rotation.z = waving ? -2.4 + Math.sin(t * 10) * 0.45 : dancing ? -2.6 : hugging ? -1.5 * hugPhase : holding ? -1.15 + Math.sin(t * 3) * 0.08 : 0.15;
+    armL.current.rotation.z = dancing ? 2.6 : hugging ? 1.5 * hugPhase : holding ? 1.15 - Math.sin(t * 3) * 0.08 : -0.15;
     armR.current.rotation.x = hugging ? -1.25 * hugPhase : 0; // arms reach forward
     armL.current.rotation.x = hugging ? -1.25 * hugPhase : 0;
   });

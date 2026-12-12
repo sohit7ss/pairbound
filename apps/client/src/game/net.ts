@@ -18,7 +18,7 @@ const HTTP_URL = SERVER_URL.replace(/^ws/, "http");
 export interface RenderPlayer {
   x: number; y: number; z: number; yaw: number; // rendered (interpolated/predicted)
   tx: number; ty: number; tz: number; tyaw: number; // authoritative target
-  emote: string; emoteAt: number; connected: boolean; color: string; name: string;
+  emote: string; emoteAt: number; holding: boolean; connected: boolean; color: string; name: string;
 }
 export const renderPlayers = new Map<string, RenderPlayer>();
 export const localBody: BodyState = { x: 0, y: 0, z: 17, vy: 0, yaw: Math.PI, grounded: true };
@@ -32,6 +32,7 @@ let seq = 0;
 let pending: MoveInput[] = [];
 let inputTimer: number | undefined;
 let lastMetaSignature = "";
+let lastCoupleSignature = "";
 let intentionalLeave = false;
 let retryTimer: number | undefined;
 let retrying = false;
@@ -80,7 +81,8 @@ function bindRoom(r: Room) {
     simulateDrop: () => room?.connection.close(),
     position: () => ({ x: localBody.x, y: localBody.y, z: localBody.z }),
     code: () => useStore.getState().code,
-    debug: () => ({ retrying, phase: useStore.getState().phase, notice: useStore.getState().notice, saved: loadSession() ? { code: loadSession()!.code, hasToken: true } : null }),
+    couple: () => { const st = useStore.getState(); return { paired: st.paired, sync: st.sync, pairFrom: st.pairFrom, followFrom: st.followFrom, followLeader: st.followLeader, followFollower: st.followFollower, blocked: st.blocked, myId: st.myId }; },
+    debug: () => ({ players: useStore.getState().players.length, retrying, phase: useStore.getState().phase, notice: useStore.getState().notice, saved: loadSession() ? { code: loadSession()!.code, hasToken: true } : null }),
   };
   r.onMessage("welcome", (w: { code: string; mode: RoomMode; capacity: number }) => {
     saveSession(r.reconnectionToken, w.code);
@@ -89,6 +91,8 @@ function bindRoom(r: Room) {
   });
   r.onMessage("chat", (m) => useStore.getState().pushChat(m));
   r.onMessage("notice", (m: { text: string }) => useStore.getState().set({ notice: m.text }));
+  r.onMessage("couple", (m: { text: string }) => useStore.getState().set({ notice: m.text }));
+  r.onMessage("voice:ended", () => notifyGameLeave()); // pairing ended: close voice locally too
   r.onStateChange((state: any) => {
     const metas: PlayerMeta[] = [];
     state.players.forEach((p: any, id: string) => {
@@ -96,12 +100,12 @@ function bindRoom(r: Room) {
       metas.push({ id, name: p.name, color: p.color, seat: p.seat, connected: p.connected, isLocal });
       let rp = renderPlayers.get(id);
       if (!rp) {
-        rp = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tx: p.x, ty: p.y, tz: p.z, tyaw: p.yaw, emote: "", emoteAt: 0, connected: p.connected, color: p.color, name: p.name };
+        rp = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, tx: p.x, ty: p.y, tz: p.z, tyaw: p.yaw, emote: "", emoteAt: 0, holding: false, connected: p.connected, color: p.color, name: p.name };
         renderPlayers.set(id, rp);
         if (isLocal) Object.assign(localBody, { x: p.x, y: p.y, z: p.z, vy: p.vy, yaw: p.yaw, grounded: p.grounded });
       }
       rp.tx = p.x; rp.ty = p.y; rp.tz = p.z; rp.tyaw = p.yaw;
-      rp.emote = p.emote; rp.emoteAt = p.emoteAt; rp.connected = p.connected; rp.color = p.color; rp.name = p.name;
+      rp.emote = p.emote; rp.emoteAt = p.emoteAt; rp.holding = !!p.holding; rp.connected = p.connected; rp.color = p.color; rp.name = p.name;
       if (isLocal) {
         if (needsSeqSync) {
           // After join/refresh/reconnect, continue numbering from the server's
@@ -120,6 +124,15 @@ function bindRoom(r: Room) {
     });
     for (const id of [...renderPlayers.keys()]) if (!state.players.has(id)) renderPlayers.delete(id);
     metas.sort((a, b) => a.seat - b.seat);
+    const coupleSig = JSON.stringify([state.paired, Math.round((state.sync ?? 0) * 10), state.pairFrom, state.followFrom, state.followLeader, state.followFollower, state.blocked, r.sessionId]);
+    if (coupleSig !== lastCoupleSignature) {
+      lastCoupleSignature = coupleSig;
+      useStore.getState().set({
+        myId: r.sessionId, paired: !!state.paired, sync: state.sync ?? 0, blocked: !!state.blocked,
+        pairFrom: state.pairFrom ?? "", followFrom: state.followFrom ?? "",
+        followLeader: state.followLeader ?? "", followFollower: state.followFollower ?? "",
+      });
+    }
     const signature = JSON.stringify([metas, state.code, state.mode, state.capacity]);
     if (signature !== lastMetaSignature) {
       lastMetaSignature = signature;
@@ -279,3 +292,6 @@ export async function leaveRoom() {
   useStore.getState().set({ phase: "landing", players: [], chat: [], code: "", notice: "", error: "" });
   history.replaceState(null, "", location.pathname);
 }
+
+/** Milestone B couple actions. Server validates consent/state; payload-free. */
+export function sendCouple(action: string) { room?.send(action, {}); }

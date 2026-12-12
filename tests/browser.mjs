@@ -109,8 +109,9 @@ try {
   await b.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
   await waitFor(b, () => (document.querySelector(".top-left")?.innerText ?? "").includes("2/2"), "B restored after refresh");
   const aHudAfterRefresh = await a.evaluate(hudText);
+  const aPlayersAfterRefresh = await a.evaluate(() => window.__pairbound.debug().players);
   check("partner still sees exactly two players after refresh",
-    aHudAfterRefresh.includes("2/2") && (aHudAfterRefresh.match(/●/g) ?? []).length === 2, aHudAfterRefresh.replace(/\n/g, " | "));
+    aHudAfterRefresh.includes("2/2") && aPlayersAfterRefresh === 2, aHudAfterRefresh.replace(/\n/g, " | "));
   check("B restored into the same room code", (await b.evaluate(() => window.__pairbound?.code())) === code);
 
   // --- Temporary connection loss and return ---
@@ -141,9 +142,8 @@ try {
   await waitFor(b, () => (document.querySelector(".top-left")?.innerText ?? "").includes("2/2")
     && !document.body.innerText.includes("seat is held"), "B reconnected, notice cleared", 30000);
   await waitFor(a, () => !document.body.innerText.includes("away, seat held"), "A sees partner back", 15000);
-  const aHudAfterReturn = await a.evaluate(hudText);
-  check("same avatar/seat after return (still 2 players)",
-    (aHudAfterReturn.match(/●/g) ?? []).length === 2 && aHudAfterReturn.includes("Partner"));
+  const aPlayersAfterReturn = await a.evaluate(() => window.__pairbound.debug().players);
+  check("same avatar/seat after return (still 2 players)", aPlayersAfterReturn === 2);
 
   // --- Movement works immediately after reconnect ---
   await b.evaluate(() => document.querySelector("canvas")?.focus?.());

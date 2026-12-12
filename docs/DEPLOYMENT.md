@@ -108,3 +108,63 @@ any failure. Normal WebRTC networking is used; set
 | Successful signalling | Remote test: both participants `status=connected` | Tokens issued by game server accepted by LiveKit Cloud, rooms joined |
 | Received audio | Remote test: level > threshold both ways, mute/unmute cycle | Media actually flows between browsers through LiveKit |
 | Real-device listening test | You + partner, laptop + phone, different networks | Human hearing, phone mic/speaker, mobile network behaviour — automation cannot prove this |
+
+## Milestone B deployment (pairing / Sync Meter / hold-hands)
+
+No new required environment variables. Optional server tuning (Render):
+`PAIRBOUND_PAIR_TTL_MS` (default 30000), `PAIRBOUND_SYNC_RATE_PER_SEC`
+(default 0.35), `PAIRBOUND_SYNC_DISTANCE` (default 6).
+
+**Deploy order (compatibility):** 1) Backend first (Render, main repo
+`sohit7ss/pairbound`) — old frontend keeps working (pairing state is
+additive; note: voice then requires pairing, so publish frontend promptly).
+2) Frontend second (Lovable repo `sohit7ss/project-launchpad`): replace
+contents with `lovable-frontend/`, keep `.env` with
+`VITE_GAME_SERVER_URL=wss://pairbound-isle-server.onrender.com`, push, Publish.
+3) Verify: pair on the live site, Sync Meter rises, hold hands, join voice.
+
+Windows PowerShell:
+```powershell
+# 1) Backend (Render auto-deploys from GitHub)
+cd path\to\pairbound
+git add -A; git commit -m "Milestone B: pairing, Sync Meter, hold-hands"; git push
+# wait for Render deploy, then check:
+Invoke-RestMethod https://pairbound-isle-server.onrender.com/health
+
+# 2) Frontend (Lovable repo)
+cd path\to\pairbound
+npm run export:lovable
+Copy-Item -Recurse -Force lovable-frontend\* path\to\project-launchpad\
+cd path\to\project-launchpad
+git add -A; git commit -m "Milestone B frontend"; git push
+# then in Lovable: Publish
+```
+
+**Rollback:** Render → service → Deploys → redeploy previous commit
+(8a9e915); Lovable repo → `git revert HEAD; git push` → Publish again.
+Pairing/sync are room-scoped in memory, so rollback loses no stored data.
+
+### Milestone B correction deployment (Windows, exact paths)
+Preserves Git histories, `.lovable/project.json`, frontend `.env`, Render config.
+Do NOT overwrite `.lovable/` or `.env` in the Lovable repo.
+```powershell
+# 1) Backend first
+cd D:\projects\pairbound-isle
+git add -A
+git commit -m "Milestone B: pairing, Sync Meter, hold-hands + correction pass"
+git push
+# wait for Render deploy, then verify:
+Invoke-RestMethod https://pairbound-isle-server.onrender.com/health
+
+# 2) Frontend second (export, copy WITHOUT touching .lovable or .env)
+cd D:\projects\pairbound-isle
+npm run export:lovable
+robocopy lovable-frontend D:\projects\project-launchpad /E /XD .lovable node_modules dist /XF .env
+cd D:\projects\project-launchpad
+git status
+git add -A
+git commit -m "Milestone B frontend + responsive HUD"
+git push
+# then in Lovable: Publish. Verify .env still has
+# VITE_GAME_SERVER_URL=wss://pairbound-isle-server.onrender.com
+```

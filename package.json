@@ -14,7 +14,9 @@
     "typecheck": "npm run typecheck -w @pairbound/shared && npm run typecheck -w @pairbound/server && npm run typecheck -w @pairbound/client",
     "test:browser": "node tests/browser.mjs",
     "export:lovable": "node scripts/export-lovable.mjs",
-    "test:voice-browser": "node tests/voice-browser.mjs"
+    "test:voice-browser": "node tests/voice-browser.mjs",
+    "test:couple-browser": "node tests/couple-browser.mjs",
+    "test:responsive": "node tests/responsive.mjs"
   },
   "type": "module",
   "version": "0.1.0",

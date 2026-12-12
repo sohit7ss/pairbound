@@ -125,6 +125,11 @@ try {
   await waitFor(b, () => (document.querySelector(".top-left")?.innerText ?? "").includes("2/2"), "B joined, 2/2");
   await waitFor(a, () => (document.querySelector(".top-left")?.innerText ?? "").includes("2/2"), "A sees 2/2");
 
+  // Milestone B: pairing required before private voice.
+  await clickButton(a, "Pair with");
+  await waitFor(b, () => document.body.innerText.includes("wants to pair with you"), "B pair request");
+  await clickButton(b, "Accept pairing");
+  await waitFor(a, () => window.__pairbound.couple().paired, "paired before voice");
   // Each player opts in independently.
   await clickButton(a, "Join private voice");
   const aConnected = await waitFor(a, () => window.__pairbound?.voiceState?.().status === "connected", "A voice connected", 60000);
@@ -193,6 +198,10 @@ try {
   await clickButton(d, "Join island");
   await waitFor(d, () => (document.querySelector(".top-left")?.innerText ?? "").includes("2/2"), "D joined C's island");
 
+  await clickButton(c, "Pair with");
+  await waitFor(d, () => document.body.innerText.includes("wants to pair with you"), "D pair request");
+  await clickButton(d, "Accept pairing");
+  await waitFor(c, () => window.__pairbound.couple().paired, "C paired before voice");
   await clickButton(c, "Join private voice");
   await waitFor(c, () => window.__pairbound?.voiceState?.().status === "error", "C mic denied error", 30000);
   const cVoice = await voiceOf(c);
