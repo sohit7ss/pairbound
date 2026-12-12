@@ -1,0 +1,1 @@
+{"devDependencies":{"typescript":"5.9.3","vitest":"3.2.4"},"exports":{".":{"import":"./dist/index.js","types":"./dist/index.d.ts"}},"main":"dist/index.js","name":"@pairbound/shared","scripts":{"build":"tsc -p tsconfig.json","test":"vitest run","typecheck":"tsc -p tsconfig.json --noEmit"},"type":"module","types":"dist/index.d.ts","version":"0.1.0"}

@@ -1,0 +1,28 @@
+{
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "pairbound-isle",
+  "private": true,
+  "scripts": {
+    "build": "npm run build -w @pairbound/shared && npm run build -w @pairbound/server && npm run build -w @pairbound/client",
+    "dev": "npm run dev -w @pairbound/server & npm run dev -w @pairbound/client",
+    "dev:client": "npm run dev -w @pairbound/client",
+    "dev:server": "npm run dev -w @pairbound/server",
+    "start": "npm run start -w @pairbound/server",
+    "test": "npm run test -w @pairbound/shared && npm run test -w @pairbound/server",
+    "typecheck": "npm run typecheck -w @pairbound/shared && npm run typecheck -w @pairbound/server && npm run typecheck -w @pairbound/client",
+    "test:browser": "node tests/browser.mjs",
+    "export:lovable": "node scripts/export-lovable.mjs",
+    "test:voice-browser": "node tests/voice-browser.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "puppeteer-core": "24.31.0"
+  }
+}

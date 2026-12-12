@@ -1,0 +1,24 @@
+app = "pairbound-isle-server"
+primary_region = "bom"
+[build]
+  dockerfile = "apps/server/Dockerfile"
+[env]
+  PORT = "2567"
+[[services]]
+  internal_port = 2567
+  protocol = "tcp"
+  auto_stop_machines = false
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 200
+    soft_limit = 150
+  [[services.http_checks]]
+    interval = "30s"
+    timeout = "5s"
+    path = "/health"

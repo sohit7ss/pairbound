@@ -1,0 +1,47 @@
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px; background: #fff; color: #33302e; box-shadow: 0 2px 10px rgba(60,40,20,.18); }
+button:hover { filter: brightness(1.04); } button:disabled { opacity: .55; cursor: wait; }
+button:focus-visible, input:focus-visible { outline: 3px solid #ff7fab; outline-offset: 2px; }
+input { font: inherit; padding: 11px 13px; border: 2px solid #f0d9c8; border-radius: 12px; width: 100%; }
+.landing { min-height: 100%; display: grid; place-items: center; padding: 18px; overflow: auto;
+  background: linear-gradient(180deg, #aee3f5 0%, #ffe3ec 62%, #f7e7bd 100%); }
+.card { width: min(440px, 100%); background: rgba(255,252,248,.96); border-radius: 26px; padding: 30px;
+  box-shadow: 0 24px 60px rgba(90,50,80,.25); display: flex; flex-direction: column; gap: 13px; }
+.logo { font-size: 44px; text-align: center; }
+.card h1 { margin: 0; text-align: center; color: #b83a68; }
+.tag, .hint { text-align: center; color: #6b5a52; margin: 0; }
+.invite { background: #fff0f5; border: 1px solid #ffc2d6; padding: 10px; border-radius: 12px; text-align: center; margin: 0; }
+.card label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #5b463c; }
+.primary { background: linear-gradient(135deg, #ff6b9d, #ff8f6b); color: white; font-weight: 700; padding: 14px; }
+.secondary { background: #e9e2ff; font-weight: 700; padding: 13px; }
+.ghost { box-shadow: none; background: transparent; color: #b83a68; }
+.joinrow { display: flex; gap: 8px; } .joinrow button { background: #4f8cff; color: white; font-weight: 700; }
+.error { color: #b3261e; background: #fdecea; padding: 10px; border-radius: 12px; margin: 0; }
+.game { position: fixed; inset: 0; } .game canvas { touch-action: none; }
+.hud { position: absolute; z-index: 5; background: rgba(255,252,248,.9); border-radius: 16px; padding: 10px 12px;
+  box-shadow: 0 6px 22px rgba(60,40,20,.2); color: #3d332e; backdrop-filter: blur(6px); }
+.top-left { top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; max-width: min(340px, 86vw); }
+.top-left .row { display: flex; gap: 6px; flex-wrap: wrap; } .top-left button { padding: 7px 10px; font-size: 13px; }
+.players { display: flex; flex-direction: column; font-size: 13px; font-weight: 600; }
+.copied { color: #1e7d46; font-weight: 700; font-size: 13px; }
+.controls-hint { top: 12px; right: 12px; font-size: 12.5px; }
+.notice { top: 64px; left: 50%; transform: translateX(-50%); background: #fff3cd; }
+.emotes { right: 12px; bottom: 118px; display: flex; flex-direction: column; gap: 6px; background: transparent; box-shadow: none; padding: 0; }
+.chat { left: 12px; bottom: 12px; width: min(330px, 72vw); display: flex; flex-direction: column; gap: 8px; }
+.chat.closed { width: auto; } .chat-toggle { align-self: flex-start; padding: 6px 10px; }
+.chat-log { height: 118px; overflow-y: auto; font-size: 14px; display: flex; flex-direction: column; gap: 3px; word-break: break-word; }
+.chat form { display: flex; gap: 6px; } .chat form button { background: #ff6b9d; color: white; font-weight: 700; }
+.joystick { position: absolute; z-index: 5; right: 96px; bottom: 22px; width: 104px; height: 104px; border-radius: 50%;
+  background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.7); display: grid; place-items: center; touch-action: none; }
+.knob { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,107,157,.9); pointer-events: none; }
+.touch-actions { position: absolute; z-index: 5; right: 14px; bottom: 22px; display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 900px) and (pointer: fine) { .joystick, .touch-actions { display: none; } .emotes { bottom: 16px; flex-direction: row; } }
+@media (max-width: 640px) { .controls-hint { display: none; } .chat { width: min(250px, 58vw); } .chat-log { height: 74px; } }
+
+.voice { top: 64px; right: 12px; display: flex; flex-direction: column; gap: 6px; max-width: min(300px, 80vw); font-size: 13.5px; }
+.voice .row { display: flex; gap: 6px; }
+.voice-join { background: linear-gradient(135deg, #ff6b9d, #ff8f6b); color: white; font-weight: 700; }
+.voice-error { color: #b3261e; }
+.speaking { color: #6b5a52; }
+@media (max-width: 640px) { .voice { top: auto; bottom: 150px; } }

@@ -1,0 +1,29 @@
+# Render Blueprint — Pairbound Isle game server (one persistent instance;
+# active room state is in memory, so do not scale beyond 1 instance).
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repository.
+services:
+  - type: web
+    name: pairbound-isle-server
+    runtime: docker
+    dockerfilePath: ./apps/server/Dockerfile
+    dockerContext: .
+    # Free tier spins down when idle (cold starts, islands lost). Upgrade to
+    # "starter" in the dashboard for an always-on staging service.
+    plan: free
+    numInstances: 1
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Published Lovable origin, e.g. https://pairbound-isle.lovable.app
+      # (comma-separate multiple origins; no trailing slash)
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # LiveKit Cloud project URL, e.g. wss://pairbound-xxxx.livekit.cloud
+      - key: LIVEKIT_URL
+        sync: false
+      - key: LIVEKIT_API_KEY
+        sync: false
+      - key: LIVEKIT_API_SECRET
+        sync: false
+      # PORT is provided by Render; the server binds 0.0.0.0:$PORT.

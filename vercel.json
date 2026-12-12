@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm run build -w @pairbound/shared && npm run build -w @pairbound/client",
+  "outputDirectory": "apps/client/dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
